@@ -14,9 +14,10 @@
   // DOM refs
   const boardEl = document.getElementById("board");
   const evalRowEl = document.getElementById("eval-row");
-  const evalCaptionEl = document.getElementById("eval-caption");
   const turnDotEl = document.getElementById("turn-dot");
+  const modePillEl = document.getElementById("mode-pill");
   const statusTextEl = document.getElementById("status-text");
+  const stageHintEl = document.getElementById("stage-hint");
   const moveCounterEl = document.getElementById("move-counter");
   const p1Select = document.getElementById("p1-select");
   const p2Select = document.getElementById("p2-select");
@@ -138,8 +139,14 @@
     btnUndo.disabled = state.thinking || state.history.length === 0 || isAIvAI();
     btnPause.hidden = !isAIvAI() || state.gameOver;
     btnPause.textContent = state.paused ? "Resume" : "Pause";
+    stageHintEl.textContent = isAIvAI()
+      ? "Watching AI vs AI · column scores update on each move · use Pause to inspect a turn"
+      : p1Select.value === "human" && p2Select.value === "human"
+        ? "Click any column to drop a disc · 2-player local match"
+        : "Click any column to drop a disc · column scores update on each AI move";
 
     if (state.gameOver) {
+      modePillEl.textContent = "Finished";
       if (state.winner === 0) {
         statusTextEl.textContent = "Draw — board is full";
         turnDotEl.className = "disc-dot";
@@ -154,14 +161,18 @@
     const p = state.currentPlayer;
     const agent = agentFor(p);
     turnDotEl.className = `disc-dot${p === 2 ? " disc-dot--p2" : ""}`;
+    modePillEl.textContent = isAIvAI()
+      ? (state.paused ? "Paused" : "AI vs AI")
+      : (p1Select.value === "human" && p2Select.value === "human" ? "2 Player" : "Playing");
+
     if (agent === "human") {
-      statusTextEl.textContent = `Your turn (Player ${p})`;
+      statusTextEl.textContent = `Your turn (Player ${p}) — click a column`;
     } else if (state.paused) {
-      statusTextEl.textContent = `Paused · Player ${p} (${AGENT_LABELS[agent]})`;
+      statusTextEl.textContent = `Paused · P${p} (${AGENT_LABELS[agent]})`;
     } else {
       statusTextEl.textContent = state.thinking
-        ? `Player ${p} (${AGENT_LABELS[agent]}) thinking…`
-        : `Player ${p} (${AGENT_LABELS[agent]})`;
+        ? `P${p} (${AGENT_LABELS[agent]}) thinking…`
+        : `P${p} (${AGENT_LABELS[agent]}) to move`;
     }
   }
 
@@ -177,7 +188,6 @@
   function renderEvalBars(result) {
     const cols = evalRowEl.children;
     if (!result || !result.scores) {
-      evalCaptionEl.textContent = "column scores update on each AI move";
       for (let c = 0; c < COLS; c++) {
         cols[c].className = "eval-col";
         cols[c].querySelector(".eval-col__val").textContent = "—";
@@ -185,10 +195,6 @@
       }
       return;
     }
-
-    evalCaptionEl.textContent = result.isMonteCarlo
-      ? "Monte Carlo win-rate % per column"
-      : "Heuristic evaluation score per column";
 
     const numeric = result.scores.filter((s) => s !== null);
     const min = numeric.length ? Math.min(...numeric) : 0;

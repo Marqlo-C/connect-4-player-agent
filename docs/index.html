@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Spectral:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./css/site.css" />
+  <link rel="stylesheet" href="./css/lab.css" />
 </head>
 <body class="band lab">
   <header class="nav-wrap">
@@ -22,7 +23,7 @@
         <a href="https://marqlott.dev/#timeline">Experience</a>
       </div>
       <div class="nav-actions">
-        <a class="nav-link-quiet" href="https://github.com/Marqlo-C/connect-4-player-agent" target="_blank" rel="noopener">Source</a>
+        <a class="nav-link-quiet" href="https://github.com/Marqlo-C" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-primary btn-sm" href="https://marqlott.dev/#contact">Get in touch</a>
       </div>
     </nav>
@@ -45,32 +46,12 @@
       <div class="lab-toolbar">
         <div class="chips" role="group" aria-label="Matchup presets">
           <button type="button" class="chip on" id="preset-play">Play vs α-β</button>
-          <button type="button" class="chip" id="preset-ab-mm">α-β vs Minimax</button>
-          <button type="button" class="chip" id="preset-ab-mc">α-β vs Monte Carlo</button>
+          <button type="button" class="chip" id="preset-ab-mm">Watch α-β vs Minimax</button>
+          <button type="button" class="chip" id="preset-ab-mc">Watch α-β vs Monte Carlo</button>
         </div>
 
         <div class="controls">
-          <label class="ctl-label">
-            <span class="disc-dot"></span>
-            <select id="p1-select" class="ctl-select" aria-label="Player 1">
-              <option value="human" selected>P1: Human</option>
-              <option value="alphabeta">P1: α-β (d=5)</option>
-              <option value="minimax">P1: Minimax (d=3)</option>
-              <option value="montecarlo">P1: Monte Carlo</option>
-              <option value="random">P1: Random</option>
-            </select>
-          </label>
-          <label class="ctl-label">
-            <span class="disc-dot disc-dot--p2"></span>
-            <select id="p2-select" class="ctl-select" aria-label="Player 2">
-              <option value="human">P2: Human</option>
-              <option value="alphabeta" selected>P2: α-β (d=5)</option>
-              <option value="minimax">P2: Minimax (d=3)</option>
-              <option value="montecarlo">P2: Monte Carlo</option>
-              <option value="random">P2: Random</option>
-            </select>
-          </label>
-          <button type="button" class="ctl" id="btn-new">New</button>
+          <button type="button" class="ctl ctl--accent" id="btn-new">New Game</button>
           <button type="button" class="ctl" id="btn-undo" disabled>Undo</button>
           <button type="button" class="ctl" id="btn-pause" hidden>Pause</button>
           <button type="button" class="ctl" id="cvd-btn" aria-pressed="false" title="Color-vision deficiency palette">CVD</button>
@@ -78,32 +59,60 @@
       </div>
 
       <div class="lab-stage">
-        <div class="stage-left">
-          <div class="stage-status">
-            <span class="stage-status__left">
-              <span class="disc-dot" id="turn-dot"></span>
-              <span id="status-text">Your turn (Player 1)</span>
-            </span>
-            <span id="eval-caption">scores update per AI move</span>
+        <div class="lab-grid">
+          <div class="stage-left">
+            <div class="stage-status">
+              <span class="stage-status__left">
+                <span class="disc-dot" id="turn-dot"></span>
+                <span id="status-text">Your turn (Player 1)</span>
+              </span>
+              <span class="mode-pill" id="mode-pill">Playing</span>
+            </div>
+
+            <div class="eval-row" id="eval-row" aria-label="AI column evaluation scores"></div>
+
+            <div class="board-wrap">
+              <div class="board" id="board" role="grid" aria-label="Connect 4 board"></div>
+            </div>
           </div>
 
-          <div class="eval-row" id="eval-row" aria-label="AI column evaluation scores"></div>
-
-          <div class="board-wrap">
-            <div class="board" id="board" role="grid" aria-label="Connect 4 board"></div>
+          <div class="stage-right">
+          <div class="simcard">
+            <div class="simcard__head">
+              <span>Matchup</span>
+            </div>
+            <div class="vs-line">
+              <label class="vs-tag" for="p1-select"><span class="disc-dot" aria-hidden="true"></span>P1:</label>
+              <span class="select-wrap">
+                <select id="p1-select" class="vs-select" aria-label="Player 1">
+                  <option value="human" selected>Human</option>
+                  <option value="alphabeta">α-β (d=5)</option>
+                  <option value="minimax">Minimax (d=3)</option>
+                  <option value="montecarlo">Monte Carlo</option>
+                  <option value="random">Random</option>
+                </select>
+              </span>
+              <span class="vs-sep">vs</span>
+              <label class="vs-tag" for="p2-select"><span class="disc-dot disc-dot--p2" aria-hidden="true"></span>P2:</label>
+              <span class="select-wrap">
+                <select id="p2-select" class="vs-select" aria-label="Player 2">
+                  <option value="human">Human</option>
+                  <option value="alphabeta" selected>α-β (d=5)</option>
+                  <option value="minimax">Minimax (d=3)</option>
+                  <option value="montecarlo">Monte Carlo</option>
+                  <option value="random">Random</option>
+                </select>
+              </span>
+            </div>
           </div>
 
-          <p class="stage-hint">Click any column to drop a disc · switch presets above to watch AI vs. AI</p>
-        </div>
-
-        <div class="stage-right">
           <div class="simcard">
             <div class="simcard__head">
               <span>Search Telemetry</span>
               <span id="telemetry-agent">—</span>
             </div>
             <div class="reason-line" id="reason-box">
-              <span>Decision:</span> Drop a disc or pick an AI matchup to inspect column scores and pruning.
+              <span>Decision:</span> Drop a disc or pick an AI matchup to inspect scoring.
             </div>
             <div class="stats-grid">
               <div class="stat-cell">
@@ -134,6 +143,8 @@
               <li class="log-empty">No moves yet.</li>
             </ul>
           </div>
+          </div>
+          <p class="stage-hint" id="stage-hint">Click any column to drop a disc · column scores update on each AI move</p>
         </div>
       </div>
     </div>
@@ -156,7 +167,7 @@
 
   <footer class="footer container">
     <span>© Marq Lott</span>
-    <span class="eyebrow">Forged by the long road</span>
+    <a href="https://marqlott.dev/">← Back to portfolio</a>
   </footer>
 
   <script src="./ai.js"></script>
