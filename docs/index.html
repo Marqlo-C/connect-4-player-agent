@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="color-scheme" content="dark" />
+  <title>Connect 4 AI Lab — Marq Lott</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Spectral:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="https://marqlott.dev">
+        <span class="brand__badge">ml</span>
+        <span>connect4.marqlott.dev</span>
+      </a>
+      <nav class="topbar__links">
+        <a href="https://marqlott.dev">Portfolio</a>
+        <a href="https://github.com/Marqlo-C/connect-4-player-agent" target="_blank" rel="noopener">Python Source ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Adversarial Search · Live Visualizer</div>
+        <h1>Connect 4 AI Lab</h1>
+        <p>
+          Play against or pit <strong>Alpha-Beta (depth 5)</strong>, <strong>Minimax (depth 3)</strong>, and
+          <strong>Monte Carlo (1,001 rollouts)</strong> head-to-head — ported directly from the Python engine
+          with live column evaluations, node counts, and pruning cutoffs.
+        </p>
+      </div>
+      <div class="presets">
+        <button type="button" class="btn btn--primary" id="preset-play">Play vs Alpha-Beta</button>
+        <button type="button" class="btn" id="preset-ab-mm">Watch α-β vs Minimax</button>
+        <button type="button" class="btn" id="preset-ab-mc">Watch α-β vs Monte Carlo</button>
+      </div>
+    </section>
+
+    <section class="lab">
+      <!-- Board + Column Evaluation Bars -->
+      <div class="panel">
+        <div class="panel__bar">
+          <span>board · 6×7</span>
+          <span id="eval-caption">column scores update on each AI move</span>
+        </div>
+        <div class="panel__body">
+          <div class="status-banner">
+            <div class="status-banner__left">
+              <span class="disc-dot" id="turn-dot"></span>
+              <span id="status-text">Your turn (Player 1)</span>
+            </div>
+            <span class="status-banner__meta" id="move-counter">Move 0</span>
+          </div>
+
+          <div class="eval-row" id="eval-row" aria-label="AI column evaluation scores"></div>
+
+          <div class="board-wrap">
+            <div class="board" id="board" role="grid" aria-label="Connect 4 board"></div>
+          </div>
+
+          <div class="board-actions">
+            <div class="btn-group">
+              <button type="button" class="btn btn--primary" id="btn-new">New Game</button>
+              <button type="button" class="btn" id="btn-undo" disabled>Undo</button>
+              <button type="button" class="btn" id="btn-pause" hidden>Pause</button>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="cvd-toggle" />
+              CVD colors
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls + Telemetry -->
+      <div class="stack">
+        <div class="panel">
+          <div class="panel__bar">
+            <span>agents.config</span>
+            <span>Web Worker</span>
+          </div>
+          <div class="panel__body">
+            <div class="player-grid">
+              <div class="field">
+                <label for="p1-select"><span class="disc-dot"></span>Player 1 (First)</label>
+                <select id="p1-select" class="select">
+                  <option value="human" selected>Human</option>
+                  <option value="alphabeta">Alpha-Beta (depth 5)</option>
+                  <option value="minimax">Minimax (depth 3)</option>
+                  <option value="montecarlo">Monte Carlo (1,001)</option>
+                  <option value="random">Random</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p2-select"><span class="disc-dot disc-dot--p2"></span>Player 2</label>
+                <select id="p2-select" class="select">
+                  <option value="human">Human</option>
+                  <option value="alphabeta" selected>Alpha-Beta (depth 5)</option>
+                  <option value="minimax">Minimax (depth 3)</option>
+                  <option value="montecarlo">Monte Carlo (1,001)</option>
+                  <option value="random">Random</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__bar">
+            <span>search.telemetry</span>
+            <span id="telemetry-agent">—</span>
+          </div>
+          <div class="panel__body">
+            <div class="reason-box" id="reason-box">
+              <span>Decision:</span> Drop a disc or start an AI match to inspect how each column is scored.
+            </div>
+
+            <div class="metrics-grid" style="margin-top: 12px;">
+              <div class="metric">
+                <div class="metric__label">Nodes / Sims</div>
+                <div class="metric__val" id="m-nodes">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric__label">α-β Cutoffs</div>
+                <div class="metric__val metric__val--accent" id="m-cutoffs">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric__label">Think Time</div>
+                <div class="metric__val" id="m-time">—</div>
+              </div>
+              <div class="metric">
+                <div class="metric__label">Chosen Col</div>
+                <div class="metric__val" id="m-col">—</div>
+              </div>
+            </div>
+
+            <div class="heuristic-note">
+              <strong>Heuristic (from Python):</strong> 4-in-a-row <code>+100k</code> · 3+open <code>+100</code> · 2+open <code>+10</code> · opp 3+open <code>-80</code> · opp 2+open <code>-5</code> · center col <code>+3</code>. Alpha-Beta orders moves center-first <code>[3,2,4,1,5,0,6]</code> to maximize pruning.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__bar">
+            <span>moves.log</span>
+            <span id="log-count">0 moves</span>
+          </div>
+          <div class="panel__body">
+            <ul class="log-list" id="log-list">
+              <li class="log-empty">No moves yet.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./ai.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
