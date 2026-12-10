@@ -1,151 +1,113 @@
 # Connect 4 Player Agents
 
-This repository contains a Connect 4 game engine plus multiple player agents, including:
-- Human players (GUI and console)
-- Baseline AIs (random and heuristic)
-- Monte Carlo simulation AI
-- Minimax AI
-- Alpha-Beta pruning AI
+Adversarial search and Monte Carlo agents for Connect 4 — playable live in the browser or locally in Python (Pygame GUI, console, and headless benchmarks).
 
-The project can be used to:
-- Play Connect 4 with a GUI or in console mode
-- Run AI vs AI matches
-- Benchmark agent performance using the included test scripts
+**Try it live:** [connect4.marqlott.dev](https://connect4.marqlott.dev) — interactive browser port of the Python engine with live column evaluation bars, node counts, and alpha-beta pruning cutoffs.
 
-## Project Files
+---
 
-- game_launcher.py: CLI entry point to run a game with configurable players and options.
-- connect4.py: Core game engine, board state, move execution, win/tie detection, visualization support, and optional per-turn time limits.
-- marqlo_players_final_ver.py: Primary player implementations used by game_launcher.py and test scripts.
-- montecarlo.py: Monte Carlo agent implementation used by game_launcher.py.
-- thread.py: Killable thread utility used for move time limiting.
-- matchup_visualizer.py: Matchup visualization/evaluation script (alpha-beta vs selected competitors).
-- eval_diagnostics.py: Evaluation-function diagnostic script for alpha-beta scoring.
+## Quick Start
 
-## Requirements
-
-Python 3.9+ is recommended.
-
-Install dependencies:
+Requires **Python 3.9+**.
 
 ```bash
 python -m pip install numpy pygame
 ```
 
-## Quick Start
-
-Run a local game:
+Play locally in the Pygame GUI (defaults to `humanGUI` vs `humanGUI` on a 6×7 board):
 
 ```bash
 python game_launcher.py
 ```
 
-Using the project virtual environment:
+Play against Alpha-Beta in the GUI:
 
 ```bash
-source .venv/bin/activate
-python game_launcher.py
+python game_launcher.py -p1 humanGUI -p2 alphaBetaAI
 ```
 
-Defaults are:
-- Player 1: humanGUI
-- Player 2: humanGUI
-- Board: 6 rows x 7 columns
-
-Run AI vs AI (no GUI):
+Run a headless AI vs. AI match:
 
 ```bash
 python game_launcher.py -p1 alphaBetaAI -p2 monteCarloAI -visualize False -verbose False
 ```
 
-Run console human vs AI:
+Play in the terminal (no GUI):
 
 ```bash
 python game_launcher.py -p1 humanConsole -p2 alphaBetaAI -visualize False -verbose True
 ```
 
+---
+
+## Agents
+
+| Agent | Strategy | Details |
+| :--- | :--- | :--- |
+| `alphaBetaAI` | Alpha-Beta pruning | Depth 5, center-first move ordering `[3, 2, 4, 1, 5, 0, 6]`, 1-ply forced win/block check, 4-cell window heuristic (`+100` / `-80` / `+3` center). |
+| `minimaxAI` | Minimax search | Depth 3, same 1-ply win/block check and 4-cell window heuristic without pruning. |
+| `monteCarloAI` | Random playouts | Runs 1,001 random game simulations per turn (`+1` win, `-1` loss) and picks the highest net-scoring column. |
+| `randomAI` | Uniform random | Picks a random legal column. |
+| `stupidAI` | Baseline | Picks the first legal column in the fixed order `[3, 2, 1, 5, 6, 0]`. |
+| `humanGUI` | Human (Pygame) | Click any column in the Pygame window. |
+| `humanConsole` | Human (CLI) | Enter a column index (`0`–`6`) in the terminal. |
+
+---
+
 ## CLI Options
 
-The main script supports the following arguments:
+All options are passed to `game_launcher.py`:
 
-- -w: Number of rows (default: 6)
-- -l: Number of columns (default: 7)
-- -p1: Player 1 agent class name
-- -p2: Player 2 agent class name
-- -seed: Random seed (default: 0)
-- -visualize: True or False (string)
-- -verbose: True or False (string)
-- -limit_players: Comma-separated player numbers to time-limit (default: 1,2)
-- -time_limit: Comma-separated per-player limits in seconds (default: 1.0,1.0)
-- -cvd_mode: True or False (string), toggles colorblind-friendly palette
-- -print_time_logs: True or False (string), intended to print per-turn timing details
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-p1`, `-p2` | `humanGUI` | Player 1 and Player 2 agent names (see table above). |
+| `-w`, `-l` | `6`, `7` | Board rows and columns. |
+| `-seed` | `0` | Random seed for stochastic agents. |
+| `-visualize` | `True` | Show Pygame GUI (`True` or `False`). |
+| `-verbose` | `True` | Print board state to stdout (`True` or `False`). |
+| `-limit_players` | `1,2` | Comma-separated player numbers to time-limit per move. |
+| `-time_limit` | `1.0,1.0` | Comma-separated per-move time limits in seconds. |
+| `-cvd_mode` | `False` | Enable color-vision deficiency palette (`True` or `False`). |
+| `-print_time_logs` | `False` | Print per-turn timing diagnostics (see Caveats). |
 
-Available agents in game_launcher.py:
-- humanGUI
-- humanConsole
-- stupidAI
-- randomAI
-- monteCarloAI
-- minimaxAI
-- alphaBetaAI
+**Per-turn time limits:** Selected players run inside a killable thread (`thread.py`). If a player exceeds its limit, the thread is terminated and the engine substitutes a legal random move.
 
-## How The Time Limit Works
+---
 
-The engine can time-limit selected players per move.
+## Benchmarks & Diagnostics
 
-- If a player's move exceeds its configured limit, the move thread is terminated.
-- The engine then substitutes a legal random move.
-
-This mechanism is implemented in connect4.py using thread_with_trace from thread.py.
-
-## Testing / Evaluation
-
-### 1) Matchup benchmark
-
-Run:
+Run the 20-game benchmark suite (`alphaBetaAI` vs. `randomAI` and `monteCarloAI`, 5 games first + 5 games second each, 3.0s turn limit, scored out of 20 pts):
 
 ```bash
 python matchup_visualizer.py
 ```
 
-What it does:
-- Plays alphaBetaAI from marqlo_players_final_ver.py against randomAI and monteCarloAI.
-- Runs both starting positions (you first / you second).
-- Reports wins, ties, losses, and total points.
-
-### 2) Evaluation function debugging
-
-Run:
+Inspect the 4-cell window heuristic breakdown (horizontal, vertical, diagonals, center control) on a mock board:
 
 ```bash
 python eval_diagnostics.py
 ```
 
-What it does:
-- Builds a mock board state.
-- Prints scoring contributions (horizontal, vertical, diagonal, center control).
-- Helps inspect alpha-beta heuristic behavior.
+---
 
-## Implementing Your Own Agent
+## Adding a Custom Agent
 
-To add a new player agent:
+1. Subclass `connect4Player` in `marqlo_players_final_ver.py` (or a new module).
+2. Implement `play(self, env, move_dict)` and write your chosen column index to `move_dict["move"]`.
+3. Register the class in the `agents` dict in `game_launcher.py`.
 
-1. Inherit from connect4Player.
-2. Implement play(self, env, move_dict).
-3. Write your chosen column to move_dict['move'].
-4. Register your class in the agents mapping in game_launcher.py.
+`env` is a deep-copied game state so you can simulate freely; legal columns are those where `env.topPosition[col] >= 0`.
 
-Notes:
-- env is a deep-copied game state, so you can simulate safely.
-- Legal moves are columns where env.topPosition[col] >= 0.
+---
 
-## Known Behavior Notes
+## Caveats
 
-- The boolean-style CLI flags are parsed as strings and must be passed as True or False.
-- The print_time_logs flag is passed through as a string in game_launcher.py; in Python, non-empty strings evaluate as truthy.
-- GUI drawing constants are fixed to the standard 6x7 layout dimensions.
+- Boolean CLI flags (`-visualize`, `-verbose`, `-cvd_mode`) are parsed against the literal strings `True` and `False`.
+- `-print_time_logs` is forwarded as a raw string in `game_launcher.py`, so any non-empty value (including `"False"`) evaluates as truthy in Python.
+- Pygame drawing constants assume the standard 6×7 board size.
 
-## License / Attribution
+---
 
-The visualization path in connect4.py references Connect 4 pygame code used with permission from Keith Galli:
-https://github.com/KeithGalli/Connect4-Python
+## Attribution
+
+The Pygame rendering code in `connect4.py` adapts Connect 4 visualization code used with permission from [Keith Galli](https://github.com/KeithGalli/Connect4-Python).
