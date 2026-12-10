@@ -4,6 +4,23 @@ Adversarial search and Monte Carlo agents for Connect 4 — playable live in the
 
 **Try it live:** [connect4.marqlott.dev](https://connect4.marqlott.dev) — interactive browser port of the Python engine with live column evaluation bars, node counts, and alpha-beta pruning cutoffs.
 
+![Connect 4 AI Lab — Play vs Alpha-Beta (depth 5)](docs/screenshots/preview-play.png)
+
+<details>
+<summary><strong>More screenshots</strong> — AI vs. AI (Monte Carlo rollouts) &amp; Mobile view</summary>
+
+<br />
+
+**AI vs. AI — Alpha-Beta vs. Monte Carlo (1,001 rollouts)**
+![Connect 4 AI Lab — Alpha-Beta vs Monte Carlo](docs/screenshots/preview-ai-vs-ai.png)
+
+**Mobile view**
+<p align="center">
+  <img src="docs/screenshots/preview-mobile.png" alt="Connect 4 AI Lab — Mobile view" width="320" />
+</p>
+
+</details>
+
 ---
 
 ## Quick Start
