@@ -23,7 +23,10 @@
   const btnNew = document.getElementById("btn-new");
   const btnUndo = document.getElementById("btn-undo");
   const btnPause = document.getElementById("btn-pause");
-  const cvdToggle = document.getElementById("cvd-toggle");
+  const cvdBtn = document.getElementById("cvd-btn");
+  const presetPlay = document.getElementById("preset-play");
+  const presetAbMm = document.getElementById("preset-ab-mm");
+  const presetAbMc = document.getElementById("preset-ab-mc");
   const telemetryAgentEl = document.getElementById("telemetry-agent");
   const reasonBoxEl = document.getElementById("reason-box");
   const mNodesEl = document.getElementById("m-nodes");
@@ -394,25 +397,37 @@
     renderStatus();
     if (!state.paused) scheduleTurn();
   });
-  cvdToggle.addEventListener("change", () => {
-    document.body.classList.toggle("cvd", cvdToggle.checked);
+  cvdBtn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("cvd");
+    cvdBtn.classList.toggle("on", on);
+    cvdBtn.setAttribute("aria-pressed", String(on));
   });
-  p1Select.addEventListener("change", resetGame);
-  p2Select.addEventListener("change", resetGame);
 
-  document.getElementById("preset-play").addEventListener("click", () => {
+  function syncPresetChips() {
+    presetPlay.classList.toggle("on", p1Select.value === "human" && p2Select.value === "alphabeta");
+    presetAbMm.classList.toggle("on", p1Select.value === "alphabeta" && p2Select.value === "minimax");
+    presetAbMc.classList.toggle("on", p1Select.value === "alphabeta" && p2Select.value === "montecarlo");
+  }
+
+  p1Select.addEventListener("change", () => { syncPresetChips(); resetGame(); });
+  p2Select.addEventListener("change", () => { syncPresetChips(); resetGame(); });
+
+  presetPlay.addEventListener("click", () => {
     p1Select.value = "human";
     p2Select.value = "alphabeta";
+    syncPresetChips();
     resetGame();
   });
-  document.getElementById("preset-ab-mm").addEventListener("click", () => {
+  presetAbMm.addEventListener("click", () => {
     p1Select.value = "alphabeta";
     p2Select.value = "minimax";
+    syncPresetChips();
     resetGame();
   });
-  document.getElementById("preset-ab-mc").addEventListener("click", () => {
+  presetAbMc.addEventListener("click", () => {
     p1Select.value = "alphabeta";
     p2Select.value = "montecarlo";
+    syncPresetChips();
     resetGame();
   });
 
